@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1a1a">
+<title>やばい規約チェッカー</title>
+<style>
+:root{--bg:#f5f3ef;--ink:#1f1d1a;--mut:#6f6a62;--line:#e2ddd4;--card:#fff;--red:#c62828;--l5:#b71c1c;--l4:#e65100;--l3:#f9a825;--l2:#5d8aa8;--l1:#43a047}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:18px 14px 120px}
+.scr{display:none}.scr.on{display:block}
+h1{font-size:clamp(24px,7vw,34px);line-height:1.25;margin:10px 0 6px;font-weight:900}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--mut);font-size:14px;line-height:1.7;margin:0 0 14px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.bar .cnt{font-weight:800;font-size:15px}
+.bar button{margin-left:auto}
+.sbtn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:14px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.svc{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 30px 12px 10px;text-align:left;font:inherit;color:var(--ink);min-height:64px}
+.svc .ic{font-size:26px;width:36px;text-align:center;flex:none}
+.svc .nm{font-weight:800;font-size:15px;line-height:1.3}
+.svc .ct{font-size:11px;color:var(--mut);margin-top:2px}
+.svc .ck{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:#fff;font-weight:900}
+.svc.on{border-color:var(--ink);background:#fffdf7}
+.svc.on .ck{background:var(--ink);border-color:var(--ink)}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.go button,.btn{display:block;width:100%;max-width:612px;margin:0 auto;border:0;border-radius:16px;background:var(--red);color:#fff;font:inherit;font-weight:900;font-size:18px;padding:16px}
+.btn.s{background:#fff;color:var(--ink);border:2px solid var(--line);margin-top:10px}
+.allbtn{display:block;width:100%;margin-top:14px;border:2px dashed var(--ink);background:#fff;border-radius:16px;padding:14px;font:inherit;font-weight:900;font-size:16px;color:var(--ink)}
+.allbtn small{display:block;font-weight:600;font-size:12px;color:var(--mut);margin-top:2px}
+.search{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;margin:4px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chips button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--ink)}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:6px;border:2px solid transparent}
+.row.on{border-color:var(--ink);background:#fffdf7}
+.row .bx{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px}
+.row.on .bx{background:var(--ink);border-color:var(--ink)}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:14px;line-height:1.35}
+.row .t span{font-size:11px;color:var(--mut)}
+.row .dot{flex:none;width:10px;height:10px;border-radius:50%}
+.back{border:0;background:none;font:inherit;font-weight:800;font-size:15px;color:var(--mut);padding:4px 0}
+.foot{font-size:11px;color:var(--mut);line-height:1.7;margin-top:22px}
+/* 結果 */
+.score{background:var(--ink);color:#fff;border-radius:20px;padding:18px 16px;text-align:center;margin-top:6px}
+.score .lb{font-size:13px;opacity:.75}
+.score .big{font-size:clamp(30px,10vw,46px);font-weight:900;margin:2px 0}
+.score .rk{display:inline-block;background:var(--red);border-radius:999px;padding:4px 14px;font-weight:900;font-size:15px;margin-top:4px}
+.meter{height:10px;background:#ffffff26;border-radius:5px;margin:12px 0 4px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#f9a825,#e65100,#b71c1c);border-radius:5px;transition:width .8s}
+.score .sub{font-size:13px;opacity:.85;line-height:1.6}
+h2{font-size:19px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:13px;color:var(--mut);font-weight:700}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;border-left:6px solid var(--c);box-shadow:0 1px 0 var(--line)}
+.card .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.card .hd .ic{font-size:22px}
+.card .hd b{font-size:16px}
+.lv{margin-left:auto;flex:none;background:var(--c);color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px}
+.card .k{font-size:12px;font-weight:900;color:var(--c);margin:10px 0 2px}
+.card p{margin:0;font-size:14px;line-height:1.7}
+.card .meta{font-size:11px;color:var(--mut);margin-top:10px}
+.esc{background:var(--card);border-radius:14px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.esc summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.esc summary::-webkit-details-marker{display:none}
+.esc summary .ic{font-size:20px}
+.esc summary .t{flex:1;min-width:0}
+.esc summary .t b{display:block;font-size:14px}
+.esc summary .t span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esc summary .lv{font-size:11px;padding:2px 8px}
+.esc .body{padding:0 14px 14px;font-size:13px;line-height:1.7}
+.esc .body .k{font-size:11px;font-weight:900;color:var(--mut);margin-top:8px}
+.none{background:#fff;border-radius:14px;padding:14px;color:var(--mut);font-size:14px;line-height:1.7}
+.tips{background:#fff8e1;border-radius:16px;padding:14px;font-size:13px;line-height:1.8;margin-top:24px}
+.tips b{display:block;margin-bottom:4px;font-size:14px}
+.neta{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:14px;margin-top:16px;font-size:13px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="s-pick">
+  <div class="wrap">
+    <h1>そのアプリ、<br><em>読まずに同意</em>してない？</h1>
+    <p class="lead">使っているサービスを選ぶと、あなたが知らないうちに同意している「やばい利用規約」がわかります。</p>
+    <div class="bar"><span class="cnt" id="cnt">0個えらんでいます</span></div>
+    <div class="grid" id="grid"></div>
+    <button class="allbtn" id="toAll">📋 全件チェックする<small>リストの全サービスから、使っているものを自分で選ぶ</small></button>
+    <p class="foot">内容は2026年12月14日時点の調査をもとにした要約です。規約はよく変わるので、気になったら各サービスの最新の規約を確認してください。米国の事例を含みます。</p>
+  </div>
+  <div class="go"><button id="judge">診断する</button></div>
+</section>
+
+<section class="scr" id="s-all">
+  <div class="wrap">
+    <button class="back" id="allBack">← もどる</button>
+    <h1 style="font-size:24px">全件チェック</h1>
+    <p class="lead">使っている（使ったことがある）サービスにチェックを入れてください。</p>
+    <input class="search" id="q" type="search" placeholder="サービス名やカテゴリで検索">
+    <div class="chips" id="chips"></div>
+    <div class="bar"><span class="cnt" id="cnt2"></span><button class="sbtn" id="clear">選択をクリア</button></div>
+    <div id="list"></div>
+  </div>
+  <div class="go"><button id="judge2">この内容で診断する</button></div>
+</section>
+
+<section class="scr" id="s-res">
+  <div class="wrap">
+    <div class="score">
+      <div class="lb">あなたが同意している「やばい規約」</div>
+      <div class="big" id="rsBig"></div>
+      <div class="rk" id="rsRank"></div>
+      <div class="meter"><i id="rsMeter" style="width:0"></i></div>
+      <div class="sub" id="rsSub"></div>
+    </div>
+
+    <h2>😱 あなたに当てはまるもの <small id="hitN"></small></h2>
+    <div id="hits"></div>
+
+    <h2>😮‍💨 逃れたもの <small id="escN"></small></h2>
+    <div id="escs"></div>
+
+    <div class="tips"><b>🛡 今日からできる自衛策</b>①AI学習・広告・視聴データ系の設定を初期設定のままにしない ②健康・DNA・位置・顔や声は特に慎重に ③「報酬付き」キャンペーンや招待の規約は必ず読む ④デジタル購入は「消えることもあるライセンス」と考える ⑤規約変更のお知らせを「あとで」で流さない</div>
+    <div class="neta" id="neta"></div>
+
+    <button class="btn" id="share" style="margin-top:20px">結果をシェア</button>
+    <button class="btn s" id="again">選びなおす</button>
+    <p class="foot">内容は2026年12月14日時点の調査をもとにした要約です（確度A：報道・公的資料を確認、確度B：既知の報道・規約慣行に基づく整理）。規約はよく変わるので最新版を確認してください。日本版の規約では、米国版の仲裁条項が東京地裁の管轄などに置き換わっていることが多く、事業者の責任をすべて免除する条項は消費者契約法で無効になり得ます。</p>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* 「読まずに同意するとまずい利用規約リスト」（2026-12-14時点）の全件 */
+const K = ['no','lv','n','cat','rule','bad','tip','grade','when'];
+const ALL = [[1, 5, "CapCut", "動画編集（ByteDance）", "投稿・編集したコンテンツに対し、取消不能・永久・譲渡/再許諾可能な世界的ライセンス。ユーザー名・顔・声・肖像を広告等で使う許諾も含む", "未公開の下書きにも及び、アカウント削除後もライセンスが残ると指摘された。クライアント案件の素材を通すと権利処理上のリスク", "仕事の素材・顔出し動画は通さない。代替ツール検討", "A", "2025-06"], [2, 5, "Temu", "EC（中国系）", "広範なデバイス情報収集。キャンペーン規約で写真・名前・声・意見などを宣伝目的で使う許諾", "米国の複数州の司法長官が、開示を超えるデータ収集で提訴。英国の現金キャンペーンは批判を受け撤回。米国の集団訴訟では規約の仲裁条項が有効とされた", "アプリよりブラウザ利用。報酬付き招待キャンペーンの規約は特に注意", "A", "2024〜2025"], [3, 5, "DeepSeek", "生成AI（中国）", "入力内容・アップロードファイルに加え「キーストロークのパターン・リズム」を収集。データは中国国内サーバに保存", "中国の法律により当局がアクセスし得ると専門家が警告。保存期間の記載も曖昧", "機密・個人情報は入力しない。使うならローカル実行版", "A", "2025-01"], [4, 5, "23andMe", "遺伝子検査", "合併・破産などの取引時に個人データを移転し得るという条項", "2025年に破産し、約1,500万人分の遺伝子データを含む資産売却が裁判所に承認された。遺伝子データは変更できない", "DNA検査サービスはデータ削除・検体破棄の手順を確認してから使う", "A", "2025"], [5, 5, "GM（OnStar Smart Driver）", "コネクテッドカー", "運転支援機能の登録で走行・位置データを収集", "急ブレーキ・深夜運転などの運転データを第三者（データブローカー経由で保険会社側）に販売。FTCが同意取得の不備で命令", "車の『運転スコア』系機能の共有先を確認", "A", "2024〜2026"], [6, 5, "WeChat（微信）", "メッセージ（中国）", "国外ユーザーのやり取りにも適用されるコンテンツ処理。法令順守のための政府へのデータ提供", "研究機関の調査で、国外アカウント間で送った画像・文書が中国国内向け検閲データベースの構築に使われていると報告", "中国と関係する機微な話題・資料は送らない", "A", "2020〜"], [7, 5, "Avast（無料アンチウイルス）", "セキュリティ", "閲覧データの利用・共有", "閲覧履歴を子会社Jumpshot経由で企業に販売していたとして米FTCが処分（2024年）。守るはずのソフトが監視していた", "無料セキュリティソフトのデータ利用条項を確認", "B", "2019〜2024"], [8, 5, "Hola VPN（無料版）", "VPN", "無料版利用者の回線帯域を他者に提供", "利用者の端末・回線が有料プロキシ網の出口として使われていたと報じられた", "無料VPNは避ける。運営元と収益源を確認", "B", "2015〜"], [9, 5, "Celsius（暗号資産レンディング）", "暗号資産", "預けた資産の所有権が事業者側に移る趣旨の条項", "2023年の破産手続きで、Earn口座の資産は会社の財産と判断され、利用者は一般債権者扱いに", "『預ける＝貸す』になる規約か確認。国内登録業者を選ぶ", "B", "2022〜2023"], [10, 5, "リクナビ（2019年事案）", "就活", "閲覧履歴等の利用目的の記載が不十分なまま分析・第三者提供", "就活生の内定辞退率を予測して企業に販売。個人情報保護委員会が勧告", "就活サイトのプライバシーポリシーで『企業への提供』の範囲を確認", "B", "2019"], [11, 5, "GEDmatch", "DNA照合", "アップロードしたDNAデータを捜査機関が照合に使える設定", "未解決事件の捜査に使われ、本人だけでなく血縁者まで特定され得る", "アップロードしない。使うなら捜査照合のオプトアウト設定", "B", "2018〜"], [12, 5, "日産（コネクテッドサービス）", "コネクテッドカー", "プライバシー通知の収集項目に『性的活動』『健康診断データ』等を含む記載", "Mozillaの調査（2023年）で自動車業界全体が最悪評価に。車内データの収集範囲が過大", "車載通信サービスの同意項目を確認。不要なら解約", "B", "2023"], [13, 5, "Kia（コネクテッドサービス）", "コネクテッドカー", "収集項目に『性生活』等のセンシティブ情報を含む記載", "同上、Mozillaの調査で指摘", "同上", "B", "2023"], [14, 5, "World（旧Worldcoin）", "生体認証/暗号資産", "虹彩スキャンによる生体データ取得と引き換えにトークン配布", "複数の国で当局が停止命令・調査。生体情報は変更不能", "トークン目当ての生体登録はしない", "B", "2023〜"], [15, 5, "Grindr", "マッチング", "プロフィールの健康・性的指向関連情報の第三者共有", "HIVステータス等を外部ベンダーと共有していたと報道。ノルウェー当局が制裁金", "マッチングアプリにセンシティブ情報を書かない", "B", "2018〜2021"], [16, 5, "Muslim Pro", "宗教アプリ", "位置情報のSDK経由共有", "位置データがデータブローカーを経て米軍関係に渡っていたと報道", "無料アプリの位置情報許可は最小限に", "B", "2020"], [17, 5, "BetterHelp", "オンライン相談", "健康関連情報の広告目的利用", "相談申込時の健康情報を広告プラットフォームに共有したとしてFTCが処分", "健康・メンタル系アプリの広告共有の記載を確認", "B", "2023"], [18, 5, "Flo（生理管理アプリ）", "ヘルスケア", "利用データの分析・SDK共有", "生理・妊娠関連データが広告SDK経由でMetaなどに渡っていたとして訴訟。2025年に陪審がMetaの責任を認定", "生理・妊活アプリは匿名モードやローカル保存を選ぶ", "B", "2019〜2025"], [19, 5, "Facebook Research / Onavo（終了）", "VPN/調査アプリ", "高い権限での全通信監視に同意させる調査プログラム", "報酬を払って10代を含む利用者の通信を収集していたと報道され、終了", "『報酬付きの調査アプリ』は権限を確認", "B", "2019"], [20, 4, "X（旧Twitter）", "SNS", "投稿をAI学習に利用。第三者にAI学習を許可する設定。紛争の管轄をテキサス州の特定裁判所に指定。100万件超/日の閲覧で損害賠償額を予定する条項", "規約変更で投稿の機械学習利用を明記。管轄地は本社所在地と異なる裁判所で批判", "設定で『Grokと共有』等をオフ。スクショ等の他者権利物の投稿に注意", "A", "2024-11〜"], [21, 4, "Facebook / Instagram（Meta）", "SNS", "公開投稿・Meta AIとのやり取りをAI学習・広告パーソナライズに利用", "2025年12月から、Meta AIとのチャット内容を広告やおすすめに使う方針（EU・英国・韓国は除外）。公開アカウントの投稿は他人がAI機能で改変・再利用し得る", "Instagramの『共有と再利用』設定をオフ。Meta AIに私事を話さない", "A", "2024〜2025"], [22, 4, "Ray-Ban Meta（スマートグラス）", "ウェアラブル", "カメラAI機能・音声記録の保存", "2025年の方針変更で、音声記録のクラウド保存をオフにできなくなったと報道（手動削除は可）", "周囲の人のプライバシーにも注意。記録の削除設定を確認", "B", "2025"], [23, 4, "Pinterest", "SNS", "投稿画像を生成AIの学習に利用（過去分も対象）", "他人が無断で集めた画像も多く、Pinterest非利用者の作品まで学習される恐れ", "設定の『プライバシーとデータ』で無効化", "A", "2025-03"], [24, 4, "Disney+（米国版）", "動画配信", "広範な仲裁合意（ディズニーとその関連会社とのあらゆる紛争）", "無料体験時の規約を根拠に、テーマパーク内の飲食店での死亡事故の訴訟を仲裁に回そうとして批判を受け撤回", "米国サービスの仲裁条項は『関連会社すべて』に及ぶことがある", "A", "2024"], [25, 4, "Uber / Uber Eats（米国）", "配車・デリバリー", "仲裁合意", "フード注文時に同意した規約を根拠に、交通事故の重傷訴訟を仲裁に回そうとした（同意ボタンを押したのは12歳の娘と主張）", "家族の端末での同意も本人の同意扱いになり得る", "A", "2024"], [26, 4, "Ubisoft", "ゲーム", "購入したゲームは所有権ではなく利用ライセンス", "サーバ終了後、『The Crew』のライセンスがライブラリから剥奪された。訴訟でも『所有権ではない』と主張", "デジタル購入＝レンタルと考える。オフライン可否を確認", "A", "2024"], [27, 4, "Nintendo（Switch 2世代のアカウント規約）", "ゲーム", "規約違反時にアカウントサービスや本体を『永久に使用不能』にし得る条項", "改造・海賊版対策だが、ハード自体を使えなくする権利を明記", "非公式改造・非正規ソフトは避ける", "B", "2025-05"], [28, 4, "Roku（スマートTV OS）", "家電", "紛争解決条項（仲裁）の変更", "新規約に同意するまでテレビが使えない画面を出し、実質強制と批判", "家電の『同意しないと使えない』規約更新に注意", "B", "2024-03"], [29, 4, "スマートテレビ各社（Samsung・LG・Sony・Hisense・TCL）", "家電", "ACR（自動コンテンツ認識）による視聴データ収集", "テキサス州が5社を提訴。画面を500ミリ秒ごとにキャプチャし得ると主張し、一部で差止命令", "初期設定で『視聴情報』『ACR』『おすすめ』系をオフ", "A", "2025-12"], [30, 4, "VIZIO（スマートTV）", "家電", "視聴データの収集・販売", "同意なしに視聴履歴を収集・販売したとしてFTCが処分（2017年）", "同上", "B", "2017"], [31, 4, "HP（プリンター）", "家電", "ファームウェア更新で純正以外のインクを拒否", "アップデートで互換カートリッジが突然使えなくなり訴訟に", "自動ファームウェア更新の設定を確認", "B", "2016〜"], [32, 4, "Humane AI Pin（終了）", "ガジェット", "サービス終了時の扱い", "買収に伴いサービス終了、端末は主要機能が使えなくなった", "クラウド依存ガジェットはサービス終了リスクを考慮", "B", "2025-02"], [33, 4, "Amazon Echo（Alexa）", "スマートスピーカー", "音声処理の方式", "『音声録音を送信しない』設定が廃止され、すべての音声リクエストがクラウドへ送られる方式に", "『録音を保存しない』を選ぶ（声の識別機能は使えなくなる）", "A", "2025-03"], [34, 4, "Ring（Amazon）", "防犯カメラ", "映像へのアクセス・警察等との連携", "従業員による顧客映像の閲覧等でFTCが処分（2023年）。警察連携機能の拡大も報道", "共有機能・近隣共有の設定を確認", "B", "2023〜"], [35, 4, "Otter.ai", "AI議事録", "会議への自動参加・録音・学習利用", "参加者全員の同意なく録音・AI学習に使ったとして集団訴訟", "会議冒頭で録音を告知。自動参加をオフ", "B", "2025-08"], [36, 4, "Character.AI", "AIチャット", "広いコンテンツライセンス・未成年利用", "未成年への悪影響を巡る訴訟が相次ぎ、10代の会話機能を停止。FTCも調査", "子どもの利用は保護者が確認", "A", "2024〜2025"], [37, 4, "Replika", "AIコンパニオン", "会話データ・感情データの処理", "イタリア当局が個人データ処理の違反で制裁金と報道", "深い個人情報を話さない", "B", "2023〜2025"], [38, 4, "Grok（xAI）", "生成AI", "共有リンクの公開範囲", "共有した会話リンクが検索エンジンに大量にインデックスされたと報道", "共有リンク機能を安易に使わない", "B", "2025-08"], [39, 4, "TikTok", "SNS（ByteDance）", "中国へのデータ移転", "欧州の団体がGDPR違反として申し立て。プライバシーポリシーで中国への移転を明記", "業務用端末には入れない", "A", "2025-01"], [40, 4, "Lemon8", "SNS（ByteDance）", "TikTokに準じたデータ取扱い", "同グループのデータガバナンスへの懸念", "同上", "B", "2023〜"], [41, 4, "SHEIN", "EC（中国系）", "中国へのデータ移転、他アプリのデータ共有と引き換えの割引", "米政府機関の報告書で、他アプリのデータ共有を割引と引き換えに求めると指摘", "割引目当てでSNS連携しない", "A", "2023〜2025"], [42, 4, "AliExpress", "EC（中国系）", "中国へのデータ移転", "欧州の団体がGDPR違反として申し立て", "アプリ権限を最小限に", "A", "2025-01"], [43, 4, "Life360 / Tile", "位置情報共有", "位置データの第三者提供", "精密な位置データをデータブローカーに販売していたと報道（後に縮小）", "家族見守りアプリの共有先を確認", "B", "2021"], [44, 4, "Honey（PayPal）", "ブラウザ拡張", "アフィリエイトの扱い", "購入時にクリエイターのアフィリエイト報酬を自社に付け替えていると告発され、訴訟に", "クーポン系拡張機能は必要性を再検討", "B", "2024-12"], [45, 4, "Pokémon GO（Niantic）", "ゲーム", "プレイヤーのスキャン映像の利用", "AR用のスキャンデータが大規模な地理空間AIモデルの学習に使われると発表。ゲーム事業売却で移管も", "AR撮影機能は自宅周辺で使わない", "B", "2024〜2025"], [46, 4, "Ancestry / MyHeritage", "DNA・家系図", "遺伝子データの研究利用・事業譲渡時の扱い", "事業売却や情報流出（MyHeritageは2018年に大規模流出）のリスク", "研究利用への同意を個別に確認", "B", "2018〜"], [47, 4, "Tポイント（現Vポイント）", "ポイント", "会員情報の外部提供", "令状なしで捜査機関に会員情報を提供していたことが2019年に判明し、規約にも明記されていなかった", "共通ポイントの提供先を確認", "B", "2019"], [48, 4, "Truecaller / 電話帳アップロード系", "電話・番号識別", "端末の連絡先の取得", "自分が使わなくても、他人がアップロードした電話帳経由で自分の番号・名前が登録され得る", "連絡先アクセスを許可しない", "B", "〜"], [49, 3, "ChatGPT（OpenAI）", "生成AI", "個人向けプランは会話がモデル改善に使われる設定が初期オン", "2025年に訴訟対応で削除済み会話の保存命令が出た時期があった。共有リンクが検索に出る機能は撤回", "設定で学習をオフ。一時チャット利用", "B", "2023〜2025"], [50, 3, "Claude（Anthropic）", "生成AI", "個人向けプランは学習利用を明示的に拒否しない限り利用（2025年9月〜）", "学習を許可した場合はデータ保持期間が長くなる。法人・API版は対象外", "プライバシー設定で選択", "A", "2025-09"], [51, 3, "Gemini（Google）", "生成AI", "人によるレビュー、レビュー済み会話の長期保存", "機密情報を入力しないよう公式に注意書き", "アクティビティ設定を確認", "B", "2024〜"], [52, 3, "Perplexity / AIブラウザ", "生成AI", "閲覧・操作データの取得範囲", "AIブラウザは閲覧中のページやログイン情報に広くアクセスし得る", "業務アカウントで使わない", "B", "2025"], [53, 3, "Midjourney", "画像生成AI", "生成画像は原則公開。運営への広いライセンス", "非公開にするには上位プランが必要", "機密案件のプロンプトに使わない", "B", "〜"], [54, 3, "Suno", "音楽生成AI", "無料プランの生成曲の権利は運営側、商用利用不可", "有料プランで作ったかどうかで権利が変わる", "商用予定の曲は有料プランで生成", "B", "〜"], [55, 3, "Figma", "デザイン", "AI学習へのコンテンツ利用（個人・小規模プランは初期オン）", "2024年にAI機能導入とともに設定が追加", "管理画面でコンテンツ学習をオフ", "B", "2024-08"], [56, 3, "Slack", "ビジネスチャット", "機械学習へのデータ利用", "オプトアウトにワークスペース管理者からのメール連絡が必要で批判", "管理者がオプトアウト申請", "B", "2024-05"], [57, 3, "Adobe", "クリエイティブ", "コンテンツへのアクセス・ライセンス条項", "2024年の規約更新でAI学習に使われると誤解され炎上、説明と書き直し", "クラウド同期する作品の範囲を確認", "A", "2024-06"], [58, 3, "note", "ブログ", "テキスト記事をAI事業者に提供するプログラム（初期設定は参加）", "有料記事・メンバーシップ特典も対象。対価は還元", "設定でプログラム不参加、記事単位で除外も可", "A", "2025-08"], [59, 3, "WordPress.com / Tumblr", "ブログ", "公開コンテンツのAI企業への提供", "AI企業とのデータ提供契約が報じられ、オプトアウト設定が追加された", "設定『第三者との共有を防止』をオン", "B", "2024-02"], [60, 3, "Reddit", "掲示板", "投稿のAI学習用ライセンス提供", "Google・OpenAIとデータ提供契約", "投稿は学習され得る前提で書く", "B", "2024"], [61, 3, "Stack Overflow", "Q&A", "回答のAI企業への提供", "OpenAIと提携。抗議で回答を消したユーザーがアカウント停止に", "投稿の削除・編集にも制限がある", "B", "2024-05"], [62, 3, "LinkedIn", "SNS", "プロフィール・投稿をAI学習に利用（初期オン）", "規約更新前に設定が導入されたと批判", "設定『生成AI改善のためのデータ』をオフ", "B", "2024-09〜"], [63, 3, "Kindle（Amazon）", "電子書籍", "購入した本は利用ライセンス", "2025年2月にPCへのダウンロード・USB転送機能が廃止された", "バックアップできない前提で購入", "A", "2025-02"], [64, 3, "LINE（LINEヤフー）", "メッセージ", "グループ会社・委託先へのデータ取扱い", "委託先からの情報流出問題で総務省が2度の行政指導", "重要書類の写真をトークで送らない", "A", "2023〜2024"], [65, 3, "Yahoo! JAPAN ID", "ポータル", "LINEヤフーグループ内でのデータ連携", "プライバシーポリシー統合で、アカウントがなくても取得する情報が明記", "Yahoo!・LINE・PayPayの連携設定を確認", "A", "2023〜"], [66, 3, "PayPay", "決済", "加盟店等から購買情報（何を買ったか）を取得", "2025年4月の規約追加。クーポン用途とされる", "利用設定を確認", "A", "2025-04"], [67, 3, "PayPal", "決済", "アカウント保留・資金凍結、利用規定違反時の扱い", "2022年に『誤情報の拡散』で2,500ドルを差し引き得る規定案が批判され撤回", "大口の受け取りは凍結リスクを考慮", "B", "2022"], [68, 3, "Venmo", "決済（米国）", "取引の公開範囲", "初期設定で送金履歴が公開になっていた時期があり、要人の交友関係が判明する事例も", "公開設定を『非公開』に", "B", "〜2021"], [69, 3, "Snapchat", "SNS", "位置情報（Snap Map）・AIチャット", "My AIの導入時に未成年への影響が問題に", "Snap Mapをゴーストモードに", "B", "2023"], [70, 3, "Discord", "チャット", "年齢確認用の身分証画像の扱い", "委託先の侵害で年齢確認に提出された身分証画像が流出したと報道", "身分証提出は最小限に", "B", "2025-10"], [71, 3, "WhatsApp", "メッセージ", "Metaグループとのデータ共有、広告導入", "2021年のポリシー変更で大量離脱。2025年に一部画面へ広告導入", "メタデータは共有され得る前提", "B", "2021〜2025"], [72, 3, "Telegram", "メッセージ", "当局への情報提供", "2024年に、有効な法的要請があればIPアドレスと電話番号を当局に提供と明記", "通常チャットはエンドツーエンド暗号化ではない", "B", "2024-09"], [73, 3, "Threads", "SNS", "Instagramアカウントとの連動", "開始当初はThreadsだけを削除するにはInstagramごと削除が必要だった（後に改善）", "Meta全体の設定を確認", "B", "2023"], [74, 3, "Fortnite（Epic Games）", "ゲーム", "課金UI", "意図しない課金を誘うダークパターンでFTCが大型和解", "子どものアカウントに課金制限", "B", "2022"], [75, 3, "Roblox", "ゲーム", "未成年の安全", "児童の安全を巡り訴訟・当局の調査が続く", "保護者による制限機能を使う", "B", "2024〜2025"], [76, 3, "VALORANT / LoL（Riot Vanguard）", "ゲーム", "カーネルレベルのチート対策ソフト", "PC起動時から最高権限で動作。脆弱性時の影響が大きい", "専用PCで遊ぶ選択肢も", "B", "2020〜"], [77, 3, "Xiaomi", "スマホ・家電（中国）", "中国へのデータ移転", "欧州の団体がGDPR違反として申し立て", "不要なクラウド同期をオフ", "A", "2025-01"], [78, 3, "Tesla", "EV", "車載カメラ映像の取扱い", "従業員が顧客の車載カメラ映像を社内で共有していたと報道", "車内カメラのデータ共有をオフ", "B", "2023"], [79, 3, "Roomba（iRobot）", "家電", "開発用端末のカメラ画像", "テスト機が撮影した家庭内画像（トイレ中の人物含む）が外部に流出", "カメラ付き家電の設置場所に注意", "B", "2022"], [80, 3, "トヨタ（コネクティッドサービス）", "コネクテッドカー", "車両位置データ等の管理", "クラウド設定ミスで約215万人分の車両データが長期間閲覧可能だった", "不要なら解約・データ削除申請", "B", "2023"], [81, 3, "Grammarly", "文章校正", "入力内容の処理", "入力する文章すべてが送信される。機密文書での利用は社内規程に注意", "業務文書は法人版か利用しない", "B", "〜"], [82, 3, "BeReal", "SNS", "同意画面の出し方", "追跡の同意を拒否すると毎日同意を求め続ける仕様で、欧州の団体が申し立て", "Cookie・追跡同意は拒否", "B", "2025"], [83, 3, "FaceApp", "画像加工", "アップロード画像への広いライセンス", "2019年に永久的ライセンス条項が話題に", "顔写真アップロードは慎重に", "B", "2019"], [84, 3, "Strava", "フィットネス", "活動ルートの公開範囲", "ヒートマップで軍事施設の場所が推測された", "自宅周辺のプライバシーゾーン設定", "B", "2018〜"], [85, 3, "Airbnb", "民泊", "仲裁合意・カメラに関する規定", "室内カメラは2024年に全面禁止されたが、トラブルは仲裁に回る規定（米国）", "チェックイン時に室内確認", "B", "2024"], [86, 3, "Mobage（2020年判決）", "ゲーム", "『運営が不適切と判断した場合、責任を負わない』等の条項", "適格消費者団体の差止請求で、東京高裁が条項の使用差止めを認めた。日本では一方的な免責条項は無効になり得る", "日本の規約の『一切責任を負いません』は無効の可能性あり", "A", "2020"], [87, 3, "Microsoft Recall", "OS機能", "画面を定期的に撮影して検索可能に", "発表時に、パスワード等も記録されるとして批判。オプトインに変更", "有効にしない／除外アプリ設定", "B", "2024〜2025"], [88, 3, "Read AI / tl;dv 等のAI会議ボット", "AI議事録", "カレンダー連携による自動参加", "他の参加者の同意なく会議に入り録音する事例が問題に", "カレンダー連携の範囲を確認", "B", "2024〜"], [89, 3, "HP Instant Ink", "サブスク", "解約時のカートリッジ", "解約すると手元のインクも使えなくなる仕組み", "解約タイミングに注意", "B", "〜"], [90, 3, "Spotify Car Thing（終了）", "ガジェット", "サービス終了", "2024年12月に端末が機能停止（返金対応）", "同上", "B", "2024-12"], [91, 3, "LastPass", "パスワード管理", "情報流出時の責任", "2022年の侵害で暗号化された保管庫が流出", "強いマスターパスワードと移行検討", "B", "2022"], [92, 3, "Coincheck等の暗号資産交換業", "暗号資産", "ハッキング時の補償範囲", "2018年に大規模流出（補償は実施）。補償は義務ではなく事業者判断の部分も", "コールドウォレット管理の業者を選ぶ", "B", "2018"], [93, 3, "Whoscall等の迷惑電話アプリ", "電話", "連絡先・通話履歴の権限", "番号データベースの構築に利用者の情報が使われる形式のものがある", "必要最小限の権限で使う", "B", "〜"], [94, 2, "Googleアカウント", "ポータル", "2年間使っていない個人アカウントは削除され得る", "写真・メール等も消える", "年1回はログイン", "B", "2023-12〜"], [95, 2, "Gmail / Googleフォト", "クラウド", "スマート機能のためのデータ処理", "AI機能の初期設定に注意", "スマート機能の設定を確認", "B", "〜"], [96, 2, "Dropbox", "クラウド", "第三者AIとの連携機能", "2023年にAI機能の初期設定を巡り懸念、説明で沈静化", "AI機能の設定を確認", "B", "2023"], [97, 2, "Zoom", "Web会議", "サービス生成データの利用", "2023年の規約変更でAI学習に使えると読める表現があり炎上、書き直し", "AI Companionの設定確認", "A", "2023-08"], [98, 2, "WeTransfer", "ファイル転送", "アップロードファイルのライセンス", "2025年に機械学習改善に使えると読める規約で炎上、AI関連の記述を削除", "機密ファイルは暗号化して送る", "A", "2025-07"], [99, 2, "Firefox", "ブラウザ", "入力情報への『非独占的・ロイヤリティフリー・世界的ライセンス』", "2025年2月の初の利用規約で炎上し、表現を修正", "現在は修正済み", "A", "2025-02"], [100, 2, "Microsoftサービス規約", "OS・クラウド", "アカウント停止時のデータ", "規約違反と判定されるとOneDrive等も含めアクセス不能に", "重要データは別にバックアップ", "B", "〜"], [101, 2, "Amazon.co.jp", "EC", "デジタルコンテンツは利用権", "配信停止でライブラリから消えることがある", "大事な作品は物理媒体も検討", "B", "〜"], [102, 2, "楽天", "EC・ポイント", "期間限定ポイントの失効、楽天IDの共通利用", "グループ内でのデータ連携が広い", "メール配信設定を整理", "B", "〜"], [103, 2, "メルカリ", "フリマ", "利用制限時の対応、売上金の振込申請期限", "運営判断での利用制限に不服を申し立てにくい", "売上金は早めに申請", "B", "〜"], [104, 2, "ヤフオク!（Yahoo!オークション）", "オークション", "トラブル時の責任範囲", "当事者間解決が原則", "評価・補償制度を確認", "B", "〜"], [105, 2, "Netflix", "動画配信", "アカウント共有の制限", "同一世帯外との共有が有料化", "契約プランを確認", "B", "2023〜"], [106, 2, "Spotify", "音楽配信", "ダウンロード曲は利用期間のみ", "解約で再生不可", "—", "B", "〜"], [107, 2, "YouTube", "動画", "投稿動画のライセンス、第三者AI学習の許可設定", "クリエイターが第三者AI学習を許可する設定（初期は不許可）", "設定を確認", "B", "2024-12"], [108, 2, "Twitch", "配信", "アーカイブ保存の制限", "保存容量の上限導入", "重要配信はローカル保存", "B", "2025"], [109, 2, "ニコニコ", "動画", "障害時の責任範囲", "2024年のサイバー攻撃で長期停止", "—", "B", "2024"], [110, 2, "pixiv", "イラスト", "AI生成作品の扱い", "AI生成作品の表示・規約整備", "AI学習回避の意思表示設定を確認", "B", "2023〜"], [111, 2, "PlayStation Store", "ゲーム・動画", "購入動画の配信権", "2023年に購入済み動画の一部が削除予定と告知され、撤回", "—", "B", "2023"], [112, 2, "Steam", "ゲーム", "購入はライセンス", "2024年に仲裁条項を削除。購入時に『ライセンス購入』と明示", "—", "B", "2024"], [113, 2, "原神等のガチャゲーム", "ゲーム", "アカウント停止時の課金の扱い", "規約違反時に課金分が返金されない", "RMT・アカウント売買はしない", "B", "〜"], [114, 2, "Canva", "デザイン", "AI学習への利用設定", "設定項目があるので確認推奨", "プライバシー設定を確認", "B", "2023〜"], [115, 2, "Notion", "メモ・ナレッジ", "AI機能へのデータ送信", "AI機能利用時に外部モデルへ送信", "機密ページでAIを使わない", "B", "〜"], [116, 2, "GitHub Copilot", "開発", "コードの送信・学習利用", "個人プランは設定次第", "設定でスニペット共有をオフ", "B", "〜"], [117, 2, "Duolingo", "学習", "課金・自動更新", "自動更新の解約忘れ", "購入元のストアで解約", "B", "〜"], [118, 2, "Booking.com / Agoda", "旅行予約", "返金不可プランの規定", "安いプランほど返金不可", "予約時の条件を確認", "B", "〜"], [119, 2, "じゃらん / 楽天トラベル", "旅行予約", "キャンセル規定は宿ごと", "—", "—", "B", "〜"], [120, 2, "出前館 / Uber Eats（日本）", "デリバリー", "商品トラブル時の責任範囲", "返金はクーポンの場合も", "—", "B", "〜"], [121, 2, "dポイント / Ponta等", "ポイント", "期間・用途限定ポイントの失効、データ連携", "共通ポイントは提携先とデータが共有される", "提携先一覧を確認", "B", "〜"], [122, 2, "マネーフォワード ME / Zaim", "家計簿", "金融機関の認証情報の預託", "サービス側が金融機関の閲覧権限を持つ", "二段階認証と連携先の整理", "B", "〜"], [123, 2, "Pairs / タップル等", "マッチング", "本人確認書類の提出、強制退会時の課金", "違反判定で有料期間が返金されない", "規約の強制退会条項を確認", "B", "〜"], [124, 2, "Tinder / Match Group", "マッチング", "グループ内でのデータ共有", "複数アプリ間でデータ共有", "—", "B", "〜"], [125, 2, "Copilot（Microsoft）", "生成AI", "会話データの利用", "個人版は設定次第で学習利用", "設定を確認", "B", "2024〜"], [126, 2, "Google Chrome", "ブラウザ", "閲覧履歴に基づく広告トピック", "広告プライバシー設定に注意", "広告のトピック設定をオフ", "B", "2023〜"], [127, 2, "Microsoft Edge", "ブラウザ", "閲覧データの送信", "—", "診断データを最小に", "B", "〜"], [128, 2, "au PAY / d払い / 楽天ペイ", "決済", "不正利用時の補償条件", "通知・申告期限内でないと補償外の場合あり", "利用通知をオン", "B", "〜"], [129, 2, "Qoo10", "EC", "出品者との直接取引", "トラブルは当事者間で解決が原則", "評価の高いショップを選ぶ", "B", "〜"], [130, 2, "Instagram（日本の未成年アカウント）", "SNS", "10代アカウントの初期設定", "2025年から日本でも10代向けの制限付きアカウントを導入", "保護者は監督機能を確認", "B", "2025"], [131, 2, "ドコモ・au・ソフトバンク", "通信", "解約条件・付帯サービス", "付帯サブスクの解約忘れ", "契約内容を年1回見直す", "B", "〜"], [132, 1, "Signal", "メッセージ", "収集データが最小限", "召喚状にも登録日時・最終接続日時程度しか出せないと公表", "—", "B", "〜"], [133, 1, "Proton（Mail / VPN等）", "メール・VPN", "エンドツーエンド暗号化、スイス法準拠", "法的要請で一部メタデータ提供の事例はある", "—", "B", "〜"], [134, 1, "Bitwarden", "パスワード管理", "ゼロ知識暗号化", "運営側も保管庫を読めない設計", "—", "B", "〜"], [135, 1, "DuckDuckGo", "検索", "検索履歴を保存しない方針", "—", "—", "B", "〜"], [136, 1, "Bluesky", "SNS", "データのポータビリティ", "別サーバへアカウント移行可能な設計", "投稿は公開前提", "B", "〜"], [137, 1, "Mastodon", "SNS", "サーバごとの規約", "参加するサーバの運営方針次第", "サーバの規約を確認", "B", "〜"], [138, 1, "Wikipedia", "百科事典", "投稿はCC BY-SAで公開", "投稿内容は誰でも再利用できる", "—", "B", "〜"], [139, 1, "Minecraft", "ゲーム", "比較的明快な規約", "Microsoftアカウント移行が必要になった", "—", "B", "〜"], [140, 1, "SBI証券 / 楽天証券", "証券", "金融規制下の約款", "法規制で利用者保護が手厚い", "—", "B", "〜"]].map(r => Object.fromEntries(K.map((k, i) => [k, r[i]])));
+const byNo = Object.fromEntries(ALL.map(s => [s.no, s]));
+/* トップに出す、利用者の多いサービス（表示名・アイコン付き） */
+const FEAT = [
+  [64, 'LINE', '💬'], [94, 'Googleアカウント', '🔎'], [63, 'Amazon（Kindle）', '📦'], [29, 'スマートテレビ', '📺'],
+  [21, 'Instagram / Facebook', '📷'], [20, 'X（旧Twitter）', '🐦'], [39, 'TikTok', '🎵'], [49, 'ChatGPT', '🤖'],
+  [66, 'PayPay', '💳'], [27, 'Nintendo Switch', '🎮'], [45, 'Pokémon GO', '🗺️'], [25, 'Uber Eats', '🛵'],
+  [1, 'CapCut', '🎬'], [2, 'Temu', '🛍️'],
+].map(([no, n, ic]) => ({...byNo[no], short: n, ic}));
+const icOf = s => (FEAT.find(f => f.no === s.no) || {}).ic || '📄';
+const nameOf = (s, short) => short ? ((FEAT.find(f => f.no === s.no) || {}).short || s.n) : s.n;
+const NETA = [
+  '2017年、英国の公衆Wi-Fi「Purple WiFi」の規約に「公衆トイレ掃除の奉仕活動1,000時間」を紛れ込ませたところ、約2万2千人が同意しました（読まれない規約の実験）。',
+  '2010年、英国のゲーム店GameStationはエイプリルフールに「魂を譲渡する」条項を入れ、多くの人が同意しました。',
+  'Amazonのゲームエンジン「Lumberyard」の規約には「ゾンビが発生したら利用制限が解除される」という有名なジョーク条項がありました。',
+  'iTunesの旧規約には「核・化学・生物兵器の開発に使わない」という条項がありました（輸出管理の定型文で実害なし）。',
+];
+const LVC = {5:'var(--l5)', 4:'var(--l4)', 3:'var(--l3)', 2:'var(--l2)', 1:'var(--l1)'};
+const LVN = {5:'レベル5 かなり危険', 4:'レベル4 重大', 3:'レベル3 要注意', 2:'レベル2 よくある注意点', 1:'レベル1 比較的安心'};
+
+const sel = new Set();   // 選んだサービスの No
+function drawGrid(){
+  $('grid').innerHTML = FEAT.map(s => `<button class="svc${sel.has(s.no) ? ' on' : ''}" data-no="${s.no}">
+    <span class="ic">${s.ic}</span><span><div class="nm">${esc(s.short)}</div><div class="ct">${esc(s.cat)}</div></span><span class="ck">${sel.has(s.no) ? '✓' : ''}</span></button>`).join('');
+  $('grid').querySelectorAll('.svc').forEach(b => b.onclick = () => { const no = +b.dataset.no; sel.has(no) ? sel.delete(no) : sel.add(no); drawGrid(); });
+  $('cnt').textContent = `${FEAT.filter(s => sel.has(s.no)).length}個えらんでいます`;
+}
+$('toAll').textContent = '';
+$('toAll').innerHTML = `📋 全件チェックする（${ALL.length}件）<small>リストの全サービスから、使っているものを自分で選ぶ</small>`;
+
+/* 全件チェック */
+const CATS = ['すべて', 'SNS・チャット', '生成AI', 'ゲーム', '通販・決済', '動画・音楽', '家電・車', 'その他'];
+const catOf = s => {
+  const c = s.cat;
+  if (/SNS|メッセージ|チャット|マッチング|掲示板|Q&A/.test(c)) return 'SNS・チャット';
+  if (/AI/.test(c)) return '生成AI';
+  if (/ゲーム/.test(c)) return 'ゲーム';
+  if (/EC|決済|ポイント|フリマ|オークション|暗号資産|証券|家計簿|旅行|デリバリー|配車|民泊/.test(c)) return '通販・決済';
+  if (/動画|音楽|配信|電子書籍/.test(c)) return '動画・音楽';
+  if (/家電|車|EV|スマート|ガジェット|ウェアラブル|防犯|スマホ/.test(c)) return '家電・車';
+  return 'その他';
+};
+let cat = 'すべて';
+function drawList(){
+  $('chips').innerHTML = CATS.map(c => `<button class="${c === cat ? 'on' : ''}">${c}</button>`).join('');
+  $('chips').querySelectorAll('button').forEach(b => b.onclick = () => { cat = b.textContent; drawList(); });
+  const q = $('q').value.trim().toLowerCase();
+  const rows = ALL.filter(s => (cat === 'すべて' || catOf(s) === cat) && (!q || (s.n + s.cat).toLowerCase().includes(q)));
+  $('list').innerHTML = rows.length ? rows.map(s => `<div class="row${sel.has(s.no) ? ' on' : ''}" data-no="${s.no}"><span class="bx">${sel.has(s.no) ? '✓' : ''}</span>
+    <span class="t"><b>${esc(s.n)}</b><span>${esc(s.cat)}</span></span><span class="dot" style="background:${LVC[s.lv]}" title="レベル${s.lv}"></span></div>`).join('')
+    : '<div class="none">見つかりませんでした</div>';
+  $('list').querySelectorAll('.row').forEach(r => r.onclick = () => { const no = +r.dataset.no; sel.has(no) ? sel.delete(no) : sel.add(no); drawList(); });
+  $('cnt2').textContent = `${sel.size} / ${ALL.length}件 えらんでいます`;
+}
+$('q').oninput = drawList;
+$('clear').onclick = () => { sel.clear(); drawList(); };
+function show(id){ document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.id === id)); window.scrollTo(0, 0); }
+$('toAll').onclick = () => { cat = 'すべて'; $('q').value = ''; drawList(); show('s-all'); };
+$('allBack').onclick = () => { drawGrid(); show('s-pick'); };
+
+function rank(pts, max){
+  const r = pts / max;
+  if (pts === 0) return ['ノーダメージ', '選んだ範囲では、やばい規約に同意していません。'];
+  if (r < .15) return ['ほぼ安全', 'いくつか同意していますが、まだ軽傷です。'];
+  if (r < .35) return ['要注意', '知らないうちに、けっこう同意しています。'];
+  if (r < .6) return ['かなり危険', '規約を読まないで生きてきた人の数値です。'];
+  return ['ほぼ丸裸', 'あなたのデータは、だいたい誰かのものです。'];
+}
+let lastShare = '', mode = 'feat';
+function judge(m){
+  mode = m;
+  const pool = m === 'all' ? ALL : FEAT, short = m !== 'all';
+  const hits = pool.filter(s => sel.has(s.no)).sort((a, b) => b.lv - a.lv || a.no - b.no);
+  const miss = pool.filter(s => !sel.has(s.no)).sort((a, b) => b.lv - a.lv || a.no - b.no);
+  const pts = hits.reduce((a, s) => a + s.lv, 0), max = pool.reduce((a, s) => a + s.lv, 0);
+  const [rk, sub] = rank(pts, max);
+  const hi = hits.filter(s => s.lv >= 4).length;
+  $('rsBig').textContent = `${hits.length}件`;
+  $('rsRank').textContent = `危険度：${rk}`;
+  $('rsSub').innerHTML = `${esc(sub)}${hi ? `<br>うちレベル4以上が <b>${hi}件</b>` : ''}<br><span style="opacity:.7">（${m === 'all' ? `全件${ALL.length}サービス` : `主要${FEAT.length}サービス`}でチェック）</span>`;
+  $('hitN').textContent = `${hits.length}件`;
+  $('escN').textContent = `${miss.length}件`;
+  $('hits').innerHTML = hits.length ? hits.map(s => `<div class="card" style="--c:${LVC[s.lv]}">
+    <div class="hd"><span class="ic">${icOf(s)}</span><b>${esc(nameOf(s, short))}</b><span class="lv">${LVN[s.lv]}</span></div>
+    <div class="k">同意している条項</div><p>${esc(s.rule)}</p>
+    <div class="k">何がまずいか・実際に起きたこと</div><p>${esc(s.bad)}</p>
+    <div class="k">自衛策</div><p>${esc(s.tip)}</p>
+    <div class="meta">時期：${esc(s.when)}　確度：${s.grade}</div></div>`).join('')
+    : '<div class="none">当てはまるものはありませんでした。このリストにないサービスの規約も、たまには確認してみてください。</div>';
+  $('escs').innerHTML = miss.length ? miss.map(s => `<details class="esc"><summary><span class="ic">${icOf(s)}</span>
+    <span class="t"><b>${esc(nameOf(s, short))}</b><span>${esc(s.rule)}</span></span><span class="lv" style="background:${LVC[s.lv]}">Lv${s.lv}</span></summary>
+    <div class="body"><div class="k">何がまずいか・実際に起きたこと</div>${esc(s.bad)}<div class="k">自衛策</div>${esc(s.tip)}</div></details>`).join('')
+    : '<div class="none">全部当てはまりました。逃れたものはありません…。</div>';
+  $('neta').innerHTML = `🤣 <b>おまけ：世界の珍規約</b><br>${esc(NETA[Math.floor(Math.random() * NETA.length)])}`;
+  lastShare = `やばい規約チェッカーの結果：${hits.length}件に同意していました（危険度：${rk}）` + (hits.length ? `\n${hits.slice(0, 3).map(s => `・${nameOf(s, short)}：${s.rule}`).join('\n')}` : '');
+  show('s-res');
+  $('rsMeter').style.width = '0';
+  setTimeout(() => $('rsMeter').style.width = Math.round(pts / max * 100) + '%', 100);
+}
+$('judge').onclick = () => judge('feat');
+$('judge2').onclick = () => judge('all');
+$('again').onclick = () => { if (mode === 'all'){ drawList(); show('s-all'); } else { drawGrid(); show('s-pick'); } };
+function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1800); }
+$('share').onclick = async () => {
+  const text = lastShare + '\nhttps://ogreeeen.github.io/kiyaku/';
+  try { if (navigator.share){ await navigator.share({text}); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('結果をコピーしました'); }
+  catch(e){ const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('結果をコピーしました'); }
+};
+window.onBack = () => { if ($('s-res').classList.contains('on')) $('again').onclick(); else if ($('s-all').classList.contains('on')) $('allBack').onclick(); };
+drawGrid();
+</script>
+</body>
+</html>
