@@ -89,7 +89,6 @@ h2 small{font-size:13px;color:var(--mut);font-weight:700}
     <p class="lead">使っているサービスを選ぶと、あなたが知らないうちに同意している「やばい利用規約」がわかります。</p>
     <div class="bar"><span class="cnt" id="cnt">0個えらんでいます</span></div>
     <div class="grid" id="grid"></div>
-    <button class="allbtn" id="toAll">📋 全件チェックする<small>リストの全サービスから、使っているものを自分で選ぶ</small></button>
     <p class="foot">内容は2026年12月14日時点の調査をもとにした要約です。規約はよく変わるので、気になったら各サービスの最新の規約を確認してください。米国の事例を含みます。</p>
   </div>
   <div class="go"><button id="judge">診断する</button></div>
@@ -127,7 +126,8 @@ h2 small{font-size:13px;color:var(--mut);font-weight:700}
     <div class="tips"><b>🛡 今日からできる自衛策</b>①AI学習・広告・視聴データ系の設定を初期設定のままにしない ②健康・DNA・位置・顔や声は特に慎重に ③「報酬付き」キャンペーンや招待の規約は必ず読む ④デジタル購入は「消えることもあるライセンス」と考える ⑤規約変更のお知らせを「あとで」で流さない</div>
     <div class="neta" id="neta"></div>
 
-    <button class="btn" id="share" style="margin-top:20px">結果をシェア</button>
+    <button class="allbtn" id="toAll" style="margin-top:20px"></button>
+    <button class="btn" id="share" style="margin-top:12px">結果をシェア</button>
     <button class="btn s" id="again">選びなおす</button>
     <p class="foot">内容は2026年12月14日時点の調査をもとにした要約です（確度A：報道・公的資料を確認、確度B：既知の報道・規約慣行に基づく整理）。規約はよく変わるので最新版を確認してください。日本版の規約では、米国版の仲裁条項が東京地裁の管轄などに置き換わっていることが多く、事業者の責任をすべて免除する条項は消費者契約法で無効になり得ます。</p>
   </div>
@@ -169,8 +169,7 @@ function drawGrid(){
   $('grid').querySelectorAll('.svc').forEach(b => b.onclick = () => { const no = +b.dataset.no; sel.has(no) ? sel.delete(no) : sel.add(no); drawGrid(); });
   $('cnt').textContent = `${FEAT.filter(s => sel.has(s.no)).length}個えらんでいます`;
 }
-$('toAll').textContent = '';
-$('toAll').innerHTML = `📋 全件チェックする（${ALL.length}件）<small>リストの全サービスから、使っているものを自分で選ぶ</small>`;
+$('toAll').innerHTML = `📋 ${ALL.length}件すべてでチェックする<small>ここにないサービスも含めて、使っているものを自分で選べます</small>`;
 
 /* 全件チェック */
 const CATS = ['すべて', 'SNS・チャット', '生成AI', 'ゲーム', '通販・決済', '動画・音楽', '家電・車', 'その他'];
@@ -237,6 +236,7 @@ function judge(m){
     : '<div class="none">全部当てはまりました。逃れたものはありません…。</div>';
   $('neta').innerHTML = `🤣 <b>おまけ：世界の珍規約</b><br>${esc(NETA[Math.floor(Math.random() * NETA.length)])}`;
   lastShare = `やばい規約チェッカーの結果：${hits.length}件に同意していました（危険度：${rk}）` + (hits.length ? `\n${hits.slice(0, 3).map(s => `・${nameOf(s, short)}：${s.rule}`).join('\n')}` : '');
+  $('toAll').style.display = m === 'all' ? 'none' : '';
   show('s-res');
   $('rsMeter').style.width = '0';
   setTimeout(() => $('rsMeter').style.width = Math.round(pts / max * 100) + '%', 100);
